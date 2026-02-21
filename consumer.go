@@ -14,12 +14,19 @@ func emailWorker(id int, ch chan Recipient, wg *sync.WaitGroup) {
 		smtpHost := "localhost"
 		smtpPort := "1025"
 
-		formattedMsg := fmt.Sprintf("To: %s\r\nSubject: Test Email\r\n\r\n%s\r\n", recipient.Email, "Just testing our email campaign.")
-		msg := []byte(formattedMsg)
+		// formattedMsg := fmt.Sprintf("To: %s\r\nSubject: Test Email\r\n\r\n%s\r\n", recipient.Email, "Just testing our email campaign.")
+		// msg := []byte(formattedMsg)
+
+		// using template
+		msg, err := executeTemplate(recipient)
+		if err != nil {
+			fmt.Printf("Worker %d Error parsing template for %s: %v\n", id, recipient.Email, err)
+			continue
+		}
 
 		fmt.Printf("Worker %d sending email to %s\n", id, recipient.Email)
 
-		err := smtp.SendMail(smtpHost+":"+smtpPort, nil, "tarjanbawankule1@gmail.com", []string{recipient.Email}, msg)
+		err = smtp.SendMail(smtpHost+":"+smtpPort, nil, "tarjanbawankule1@gmail.com", []string{recipient.Email}, []byte(msg))
 		if err != nil {
 			log.Fatal(err)
 		}

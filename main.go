@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"html/template"
 	"sync"
 )
 
@@ -24,4 +26,16 @@ func main() {
 	}
 
 	wg.Wait()
+}
+
+func executeTemplate(recipient Recipient) (string, error) {
+	tmpl, err := template.ParseFiles("email.tmpl")
+	if err != nil {
+		return "", err	
+	}
+	var tpl bytes.Buffer
+	if err := tmpl.Execute(&tpl, recipient); err != nil {
+		return "", err
+	}
+	return tpl.String(), nil
 }
